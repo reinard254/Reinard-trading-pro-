@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>REINARD TRADING PRO VIP</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #07111f;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  text-align: center;
+  color: #00e5a0;
+  font-size: 25px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+}
+
+.box {
+  background: #142238;
+  padding: 17px;
+  margin: 13px 0;
+  border-radius: 12px;
+  border: 1px solid #263b55;
+}
+
+h3 {
+  color: #00e5a0;
+}
+
+select, input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 7px;
+  border: none;
+  font-size: 16px;
+}
+
+button {
+  background: #00c98b;
+  color: #001b14;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.disconnect {
+  background: #e74c3c;
+  color: white;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #34445a;
+}
+
+.value {
+  color: #00e5a0;
+  font-weight: bold;
+}
+
+.status {
+  text-align: center;
+  color: orange;
+  font-weight: bold;
+}
+
+.signal {
+  text-align: center;
+  padding: 15px;
+  background: #0b192a;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.green {
+  color: #00e5a0;
+}
+
+.red {
+  color: #ff5252;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  padding: 20px;
+}
+
+.small {
+  color: #aaa;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>REINARD TRADING PRO</h1>
+
+<p class="subtitle">
+VIP PROFESSIONAL DERIV ANALYSIS
+</p>
+
+<div class="box">
+
+<h3>LIVE MARKET CONNECTION</h3>
+
+<p id="status" class="status">DISCONNECTED</p>
+
+<label>Select Market</label>
+
+<select id="market">
+<option value="">Loading markets...</option>
+</select>
+
+<button onclick="connect()">
+CONNECT TO DERIV
+</button>
+
+<button class="disconnect" onclick="disconnect()">
+DISCONNECT
+</button>
+
+</div>
+
+<div class="box">
+
+<h3>LIVE MARKET DATA</h3>
+
+<div class="stat">
+<span>Current Price</span>
+<span class="value" id="price">---</span>
+</div>
+
+<div class="stat">
+<span>Last Digit</span>
+<span class="value" id="digit">---</span>
+</div>
+
+<div class="stat">
+<span>Ticks Collected</span>
+<span class="value" id="total">0</span>
+</div>
+
+<div class="stat">
+<span>Analysis Window</span>
+<span class="value">1,000 Ticks</span>
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>DIGIT FREQUENCY ANALYSIS</h3>
+
+<div id="digits"></div>
+
+<div class="signal">
+<h3>MOST FREQUENT DIGIT</h3>
+<h1 id="strongDigit">---</h1>
+<p id="strongInfo">Waiting for data...</p>
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>MATCHES / DIFFERS</h3>
+
+<label>Target Digit (0-9)</label>
+
+<input
+type="number"
+id="target"
+min="0"
+max="9"
+value="5"
+>
+
+<div class="stat">
+<span>Matches</span>
+<span class="value" id="matches">0%</span>
+</div>
+
+<div class="stat">
+<span>Differs</span>
+<span class="value" id="differs">0%</span>
+</div>
+
+<div id="matchSignal" class="signal">
+Waiting for sufficient data...
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>EVEN / ODD ANALYSIS</h3>
+
+<div class="stat">
+<span>Even</span>
+<span class="value" id="even">0%</span>
+</div>
+
+<div class="stat">
+<span>Odd</span>
+<span class="value" id="odd">0%</span>
+</div>
+
+<div id="evenSignal" class="signal">
+Waiting for data...
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>OVER / UNDER ANALYSIS</h3>
+
+<label>Select Barrier (0-9)</label>
+
+<input
+type="number"
+id="barrier"
+min="0"
+max="9"
+value="5"
+>
+
+<div class="stat">
+<span>Over</span>
+<span class="value" id="over">0%</span>
+</div>
+
+<div class="stat">
+<span>Under</span>
+<span class="value" id="under">0%</span>
+</div>
+
+<div class="stat">
+<span>Equal to Barrier</span>
+<span class="value" id="equal">0%</span>
+</div>
+
+<div id="overSignal" class="signal">
+Waiting for data...
+</div>
+
+</div>
+
+<div class="box">
+
+<h3>VIP MARKET ANALYSIS</h3>
+
+<p id="analysis">
+Waiting for live market data...
+</p>
+
+<p id="recommendation" class="green">
+Analysis pending...
+</p>
+
+</div>
+
+<div class="box">
+
+<h3>VIP MEMBERSHIP</h3>
+
+<div class="signal">
+
+<h2 class="green">KSh 1,000</h2>
+
+<p>MONTHLY VIP MEMBERSHIP</p>
+
+<p>REINARD TRADING PRO VIP</p>
+
+</div>
+
+<p class="small">
+VIP membership payment and account verification
+will be activated separately.
+</p>
+
+</div>
+
+<footer>
+
+REINARD TRADING PRO © 2026
+
+<br><br>
+
+PROFESSIONAL MARKET ANALYSIS
+
+</footer>
+
+<script>
+
+let ws = null;
+
+let history = [];
+
+const MAX_TICKS = 1000;
+
+let pipSize = 2;
+
+let manuallyDisconnected = true;
+
+function send(data) {
+
+  if (ws && ws.readyState === WebSocket.OPEN) {
+
+    ws.send(JSON.stringify(data));
+
+  }
+
+}
+
+function connect() {
+
+  disconnect();
+
+  manuallyDisconnected = false;
+
+  document.getElementById("status").textContent =
+    "CONNECTING...";
+
+  ws = new WebSocket(
+    "wss://api.derivws.com/trading/v1/options/ws/public"
+  );
+
+  ws.onopen = function() {
+
+    document.getElementById("status").textContent =
+      "CONNECTED";
+
+    send({
+      active_symbols: "brief"
+    });
+
+  };
+
+  ws.onmessage = function(event) {
+
+    let data;
+
+    try {
+      data = JSON.parse(event.data);
+    } catch(e) {
+      return;
+    }
+
+    if(data.error) {
+
+      document.getElementById("status").textContent =
+        data.error.message;
+
+      return;
+
+    }
+
+    if(data.msg_type === "active_symbols") {
+
+      let select =
+        document.getElementById("market");
+
+      let previous = select.value;
+
+      select.innerHTML = "";
+
+      data.active_symbols.forEach(function(symbol) {
+
+        let option = document.createElement("option");
+
+        option.value = symbol.symbol;
+
+        option.textContent = symbol.display_name;
+
+        select.appendChild(option);
+
+      });
+
+      if(select.options.length) {
+
+        if(previous && [...select.options].some(
+          option => option.value === previous
+        )) {
+          select.value = previous;
+        }
+
+        subscribe();
+
+      }
+
+    }
+
+    if(data.msg_type === "tick") {
+
+      let tick = data.tick;
+
+      let quote = Number(tick.quote);
+
+      pipSize = Number(tick.pip_size ?? pipSize);
+
+      let formatted = quote.toFixed(pipSize);
+
+      let lastDigit = Number(
+        formatted.charAt(formatted.length - 1)
+      );
+
+      history.push(lastDigit);
+
+      if(history.length > MAX_TICKS) {
+        history.shift();
+      }
+
+      document.getElementById("price").textContent =
+        formatted;
+
+      document.getElementById("digit").textContent =
+        lastDigit;
+
+      document.getElementById("total").textContent =
+        history.length;
+
+      analyze();
+
+    }
+
+  };
+
+  ws.onerror = function() {
+
+    document.getElementById("status").textContent =
+      "CONNECTION ERROR";
+
+  };
+
+  ws.onclose = function() {
+
+    document.getElementById("status").textContent =
+      "DISCONNECTED";
+
+  };
+
+}
+
+function subscribe() {
+
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    return;
+  }
+
+  history = [];
+
+  document.getElementById("total").textContent = "0";
+
+  let symbol =
+    document.getElementById("market").value;
+
+  if(!symbol) return;
+
+  send({
+    forget_all: "ticks"
+  });
+
+  send({
+    ticks: symbol,
+    subscribe: 1
+  });
+
+}
+
+function disconnect() {
+
+  manuallyDisconnected = true;
+
+  if(ws) {
+
+    ws.close();
+
+    ws = null;
+
+  }
+
+  history = [];
+
+  document.getElementById("status").textContent =
+    "DISCONNECTED";
+
+}
+
+document.getElementById("market").addEventListener(
+  "change",
+  subscribe
+);
+
+document.getElementById("target").addEventListener(
+  "input",
+  analyze
+);
+
+document.getElementById("barrier").addEventListener(
+  "input",
+  analyze
+);
+
+function analyze() {
+
+  let total = history.length;
+
+  if(total === 0) return;
+
+  let counts = Array(10).fill(0);
+
+  history.forEach(function(d) {
+    counts[d]++;
+  });
+
+  let html = "";
+
+  counts.forEach(function(count, digit) {
+
+    let pct = (count / total * 100).toFixed(1);
+
+    html += `
+      <div class="stat">
+        <span>Digit ${digit}</span>
+        <span class="value">
+          ${count} (${pct}%)
+        </span>
+      </div>
+    `;
+
+  });
+
+  document.getElementById("digits").innerHTML = html;
+
+  let highest = Math.max(...counts);
+
+  let common = counts.indexOf(highest);
+
+  document.getElementById("strongDigit").textContent =
+    common;
+
+  document.getElementById("strongInfo").textContent =
+    highest + " occurrences out of " + total +
+    " ticks (" +
+    (highest / total * 100).toFixed(1) + "%)";
+
+  let target = Number(
+    document.getElementById("target").value
+  );
+
+  let barrier = Number(
+    document.getElementById("barrier").value
+  );
+
+  if(!Number.isInteger(target) || target < 0 || target > 9 ||
+     !Number.isInteger(barrier) || barrier < 0 || barrier > 9) {
+    return;
+  }
+
+  let matches = counts[target];
+
+  let even = counts[0] + counts[2] +
+             counts[4] + counts[6] + counts[8];
+
+  let odd = total - even;
+
+  let over = 0;
+  let under = 0;
+  let equal = 0;
+
+  history.forEach(function(d) {
+
+    if(d > barrier) over++;
+
+    else if(d < barrier) under++;
+
+    else equal++;
+
+  });
+
+  function pct(n) {
+
+    return (n / total * 100).toFixed(1) + "%";
+
+  }
+
+  document.getElementById("matches").textContent =
+    pct(matches);
+
+  document.getElementById("differs").textContent =
+    pct(total - matches);
+
+  document.getElementById("even").textContent =
+    pct(even);
+
+  document.getElementById("odd").textContent =
+    pct(odd);
+
+  document.getElementById("over").textContent =
+    pct(over);
+
+  document.getElementById("under").textContent =
+    pct(under);
+
+  document.getElementById("equal").textContent =
+    pct(equal);
+
+  document.getElementById("matchSignal").textContent =
+    "Target digit " + target +
+    " appeared in " + pct(matches) +
+    " of observed ticks.";
+
+  document.getElementById("evenSignal").textContent =
+    even > odd
+    ? "EVEN occurred more frequently in this sample."
+    : odd > even
+    ? "ODD occurred more frequently in this sample."
+    : "EVEN and ODD are equally frequent.";
+
+  document.getElementById("overSignal").textContent =
+    over > under
+    ? "OVER occurred more frequently in this sample."
+    : under > over
+    ? "UNDER occurred more frequently in this sample."
+    : "OVER and UNDER are equally frequent.";
+
+  document.getElementById("analysis").textContent =
+    "Analyzed " + total +
+    " ticks. Most frequent digit: " +
+    common + ". Observed " +
+    highest + " times.";
+
+  document.getElementById("recommendation").textContent =
+    total < 100
+    ? "Collect more ticks before interpreting the statistics."
+    : "Historical analysis available. Check sample size and market conditions before making trading decisions.";
+
+}
+
+</script>
+
+</body>
+</html
