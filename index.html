@@ -1,2 +1,291 @@
-# Reinard-trading-pro-
-Deriv analysis tool 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reinard Trading Pro</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:15px;
+background:#08111f;
+color:white;
+font-family:Arial,sans-serif
+}
+h1{
+text-align:center;
+color:#00e5ff;
+}
+h2{color:#00e5ff}
+.card{
+background:#142338;
+padding:18px;
+margin:15px 0;
+border-radius:12px;
+border:1px solid #263e59;
+}
+select,input,button{
+width:100%;
+padding:13px;
+margin:7px 0;
+border-radius:7px;
+border:none;
+font-size:16px;
+}
+button{
+background:#00c896;
+color:#001b17;
+font-weight:bold;
+}
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+.stat{
+background:#20364f;
+padding:15px;
+border-radius:8px;
+text-align:center;
+}
+.number{
+font-size:25px;
+color:#00e5ff;
+font-weight:bold;
+}
+.signal{
+font-size:23px;
+color:#00ff99;
+font-weight:bold;
+text-align:center;
+}
+small{color:#b8c8d8}
+footer{
+text-align:center;
+padding:20px;
+color:#8da5bc;
+}
+</style>
+</head>
+
+<body>
+
+<h1>REINARD TRADING PRO</h1>
+<p style="text-align:center">
+Professional Deriv Digit Analysis
+</p>
+
+<div class="card">
+<h2>Live Market Connection</h2>
+
+<select id="market">
+<option value="R_10">Volatility 10 Index</option>
+<option value="R_25">Volatility 25 Index</option>
+<option value="R_50">Volatility 50 Index</option>
+<option value="R_75">Volatility 75 Index</option>
+<option value="R_100" selected>Volatility 100 Index</option>
+</select>
+
+<button onclick="connect()">CONNECT TO DERIV</button>
+
+<p id="status">Disconnected</p>
+<h2 id="price">Waiting for live ticks...</h2>
+<p>Last digit: <span id="lastDigit">-</span></p>
+</div>
+
+<div class="card">
+<h2>Digit Statistics</h2>
+<div class="stats" id="digits"></div>
+<p>Ticks collected: <span id="count">0</span></p>
+</div>
+
+<div class="card">
+<h2>Digit Analysis</h2>
+
+<h3>Matches / Differs</h3>
+<input type="number" id="matchDigit"
+min="0" max="9" value="5" placeholder="Enter digit 0-9">
+<button onclick="analyze('match')">ANALYZE MATCHES / DIFFERS</button>
+<p class="signal" id="matchSignal">Waiting...</p>
+
+<hr>
+
+<h3>Even / Odd</h3>
+<button onclick="analyze('even')">ANALYZE EVEN / ODD</button>
+<p class="signal" id="evenSignal">Waiting...</p>
+
+<hr>
+
+<h3>Over / Under</h3>
+<input type="number" id="barrier"
+min="0" max="9" value="5">
+<button onclick="analyze('over')">ANALYZE OVER / UNDER</button>
+<p class="signal" id="overSignal">Waiting...</p>
+
+</div>
+
+<div class="card">
+<h2>VIP Membership</h2>
+<h1>KSh 1,000</h1>
+<p>Monthly VIP membership</p>
+<p>Access to digit analysis and market statistics.</p>
+<p>Contact administrator for membership activation.</p>
+</div>
+
+<div class="card">
+<h2>Important Notice</h2>
+<p>
+Signals are statistical estimates based on historical
+ticks. They do not guarantee future results or profits.
+</p>
+</div>
+
+<footer>
+REINARD TRADING PRO © 2026
+</footer>
+
+<script>
+let ws;
+let history=[];
+let frequencies=Array(10).fill(0);
+
+function connect(){
+
+if(ws){
+ws.close();
+}
+
+let market=document.getElementById("market").value;
+
+document.getElementById("status").innerText="Connecting...";
+
+ws=new WebSocket(
+"wss://ws.derivws.com/websockets/v3?app_id=1089"
+);
+
+ws.onopen=function(){
+document.getElementById("status").innerText="Connected";
+ws.send(JSON.stringify({
+ticks:market,
+subscribe:1
+}));
+};
+
+ws.onmessage=function(event){
+
+let data=JSON.parse(event.data);
+
+if(data.tick){
+
+let price=data.tick.quote;
+let decimals=data.tick.pip_size;
+let formatted=Number(price).toFixed(decimals);
+let digit=Number(formatted.slice(-1));
+
+history.push(digit);
+frequencies[digit]++;
+
+if(history.length>100){
+let old=history.shift();
+frequencies[old]--;
+}
+
+document.getElementById("price").innerText=formatted;
+document.getElementById("lastDigit").innerText=digit;
+document.getElementById("count").innerText=history.length;
+
+showDigits();
+}
+};
+
+ws.onerror=function(){
+document.getElementById("status").innerText="Connection error";
+};
+
+ws.onclose=function(){
+document.getElementById("status").innerText="Disconnected";
+};
+}
+
+function showDigits(){
+
+let html="";
+
+for(let i=0;i<10;i++){
+
+let percent=history.length?
+(frequencies[i]/history.length*100).toFixed(1):0;
+
+html+=`
+<div class="stat">
+<div class="number">${i}</div>
+${frequencies[i]} ticks
+<br>${percent}%
+</div>`;
+}
+
+document.getElementById("digits").innerHTML=html;
+}
+
+function analyze(type){
+
+if(history.length<20){
+alert("Please collect at least 20 live ticks first.");
+return;
+}
+
+let result="";
+
+if(type==="match"){
+
+let digit=Number(document.getElementById("matchDigit").value);
+
+if(digit<0||digit>9||!Number.isInteger(digit)){
+alert("Enter a digit between 0 and 9");
+return;
+}
+
+let match=frequencies[digit]/history.length*100;
+
+result="Matches: "+match.toFixed(1)+
+"% | Differs: "+(100-match).toFixed(1)+"%";
+
+document.getElementById("matchSignal").innerText=result;
+}
+
+if(type==="even"){
+
+let even=history.filter(x=>x%2===0).length;
+let percent=even/history.length*100;
+
+result="Even: "+percent.toFixed(1)+
+"% | Odd: "+(100-percent).toFixed(1)+"%";
+
+document.getElementById("evenSignal").innerText=result;
+}
+
+if(type==="over"){
+
+let barrier=Number(document.getElementById("barrier").value);
+
+if(barrier<0||barrier>9||!Number.isInteger(barrier)){
+alert("Enter a barrier between 0 and 9");
+return;
+}
+
+let over=history.filter(x=>x>barrier).length;
+let under=history.filter(x=>x<barrier).length;
+
+result="Over: "+(over/history.length*100).toFixed(1)+
+"% | Under: "+(under/history.length*100).toFixed(1)+"%";
+
+document.getElementById("overSignal").innerText=result;
+}
+
+}
+</script>
+
+</body>
+  </html>
